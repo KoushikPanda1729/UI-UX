@@ -289,8 +289,7 @@ function revealSite() {
   setTimeout(() => {
     envelope.style.display = 'none'
     envelopeOverlay.remove()
-    // Another bloom on the revealed site
-    launchBloomBurst()
+    // Site revealed — no extra bloom needed
   }, 2000)
 }
 
