@@ -170,7 +170,7 @@ const observer = new IntersectionObserver((entries) => {
 
 document.querySelectorAll('[data-animate]').forEach(el => observer.observe(el))
 
-// ===== SPARKLE CURSOR TRAIL =====
+// ===== SPARKLE CURSOR TRAIL (desktop) =====
 const sparkles = ['✨', '💕', '💖', '⭐', '🌸']
 let sparkleThrottle = 0
 
@@ -201,3 +201,68 @@ document.addEventListener('click', (e) => {
     setTimeout(() => heart.remove(), 2500)
   }
 })
+
+// ===== AUTO-FALLING PARTICLES (works on all devices) =====
+const autoParticles = ['💖', '🌸', '✨', '💕', '❤️', '🩷', '💗', '🌹', '⭐', '💘', '🪻', '🌷']
+
+function spawnAutoParticle() {
+  const particle = document.createElement('div')
+  particle.className = 'auto-particle'
+  particle.textContent = autoParticles[Math.floor(Math.random() * autoParticles.length)]
+  particle.style.left = Math.random() * 100 + 'vw'
+  particle.style.fontSize = (Math.random() * 16 + 10) + 'px'
+
+  const duration = Math.random() * 4 + 5 // 5-9 seconds
+  particle.style.animationDuration = duration + 's'
+
+  // random sway direction via custom property
+  const sway = (Math.random() - 0.5) * 80
+  particle.style.setProperty('--sway', sway + 'px')
+
+  document.body.appendChild(particle)
+  setTimeout(() => particle.remove(), duration * 1000 + 100)
+}
+
+// Spawn particles at intervals — more on desktop, lighter on mobile
+const isMobile = window.matchMedia('(max-width: 768px)').matches
+const spawnInterval = isMobile ? 600 : 350
+setInterval(spawnAutoParticle, spawnInterval)
+
+// spawn a burst of particles on load for a wow effect
+for (let i = 0; i < 8; i++) {
+  setTimeout(spawnAutoParticle, i * 200)
+}
+
+// ===== MOBILE TOUCH TRAIL =====
+let touchThrottle = 0
+
+document.addEventListener('touchmove', (e) => {
+  touchThrottle++
+  if (touchThrottle % 3 !== 0) return
+
+  const touch = e.touches[0]
+  const touchSparkles = ['✨', '💖', '💕', '🌸', '💗', '⭐']
+  const sparkle = document.createElement('div')
+  sparkle.className = 'touch-sparkle'
+  sparkle.textContent = touchSparkles[Math.floor(Math.random() * touchSparkles.length)]
+  sparkle.style.left = touch.clientX + (Math.random() - 0.5) * 30 + 'px'
+  sparkle.style.top = touch.clientY + (Math.random() - 0.5) * 30 + 'px'
+  document.body.appendChild(sparkle)
+  setTimeout(() => sparkle.remove(), 800)
+}, { passive: true })
+
+// ===== MOBILE TAP BURST (same as click but for touch) =====
+document.addEventListener('touchstart', (e) => {
+  const touch = e.touches[0]
+  const heartEmojis = ['❤️', '💖', '💕', '💗', '💝', '🌸']
+  for (let i = 0; i < 5; i++) {
+    const heart = document.createElement('div')
+    heart.className = 'click-heart'
+    heart.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)]
+    heart.style.left = touch.clientX + (Math.random() - 0.5) * 50 + 'px'
+    heart.style.top = touch.clientY + 'px'
+    heart.style.animationDuration = (Math.random() * 1 + 1.5) + 's'
+    document.body.appendChild(heart)
+    setTimeout(() => heart.remove(), 2500)
+  }
+}, { passive: true })
