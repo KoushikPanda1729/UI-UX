@@ -574,6 +574,29 @@ document.querySelector("#app").innerHTML = `
       <span class="wave"></span>
     </span>
   </button>
+
+  <!-- LOVE REWARDS -->
+  <div class="love-rewards" id="love-rewards">
+    <div class="reward-score-row">
+      <span class="reward-heart">💖</span>
+      <span class="reward-count" id="reward-count">0</span>
+      <span class="reward-label">kisses</span>
+    </div>
+    <div class="reward-progress-row">
+      <div class="reward-next-emoji" id="reward-next-emoji">🍫</div>
+      <div class="reward-bar">
+        <div class="reward-bar-fill" id="reward-bar-fill"></div>
+      </div>
+      <span class="reward-bar-text" id="reward-bar-text">0/5</span>
+    </div>
+  </div>
+
+  <!-- REWARD UNLOCK POPUP -->
+  <div class="reward-popup" id="reward-popup">
+    <div class="reward-popup-emoji" id="reward-popup-emoji"></div>
+    <div class="reward-popup-title">Reward Unlocked! 🎉</div>
+    <div class="reward-popup-msg" id="reward-popup-msg"></div>
+  </div>
 `;
 
 // ===== MUSIC TOGGLE BUTTON =====
@@ -636,6 +659,7 @@ function revealSite() {
   siteRevealed = true;
   playOpenSound();
   startBackgroundMusic();
+  showHud();
 
   // Step 1: Bloom burst ON the envelope screen
   const envelopeBloomEmojis = [
@@ -1169,6 +1193,127 @@ document.addEventListener("mousemove", (e) => {
   setTimeout(() => sparkle.remove(), 1000);
 });
 
+// ===== ROMANTIC REWARD SYSTEM =====
+let loveScore = 0
+let lastRewardIndex = -1
+const rewardEl = document.getElementById('love-rewards')
+const rewardCount = document.getElementById('reward-count')
+const rewardBarFill = document.getElementById('reward-bar-fill')
+const rewardBarText = document.getElementById('reward-bar-text')
+const rewardNextEmoji = document.getElementById('reward-next-emoji')
+const rewardPopup = document.getElementById('reward-popup')
+const rewardPopupEmoji = document.getElementById('reward-popup-emoji')
+const rewardPopupMsg = document.getElementById('reward-popup-msg')
+
+const loveRewards = [
+  { at: 5,   emoji: '🍫', gift: 'Chocolate',     msg: 'A sweet chocolate just for you! 😘' },
+  { at: 15,  emoji: '🌹', gift: 'Rose',           msg: 'A beautiful rose for my beautiful girl 🌹' },
+  { at: 30,  emoji: '🧸', gift: 'Teddy Bear',     msg: 'A cuddly teddy to hold when I\'m not there 😊' },
+  { at: 50,  emoji: '💍', gift: 'Promise Ring',   msg: 'I promise to love you forever ❤️' },
+  { at: 75,  emoji: '🍰', gift: 'Cake Date',      msg: 'Let\'s share a cake together! 🎂' },
+  { at: 100, emoji: '💐', gift: 'Bouquet',        msg: '100 kisses = 100 flowers for you 🌸' },
+  { at: 150, emoji: '💎', gift: 'Diamond Heart',  msg: 'You\'re more precious than any diamond 💖' },
+  { at: 200, emoji: '🌙', gift: 'Moonlight Date', msg: 'A romantic dinner under the stars ✨' },
+  { at: 300, emoji: '👑', gift: 'Queen Crown',    msg: 'You are my queen, always & forever 👑' },
+  { at: 500, emoji: '🌍', gift: 'World Trip',     msg: 'I\'d travel the whole world with you ✈️💕' },
+]
+
+const romanticMessages = [
+  'Love you! 💖', 'Muaah! 💋', 'Cutie pie! 🧁', 'My sunshine! ☀️',
+  'Forever yours 💕', 'Gorgeous 🌹', 'My queen 👑', 'So beautiful 💎',
+  'Hugs! 🧸', 'Miss you! 😘', 'My angel 😇', 'My world 🌍',
+  'Baby! 💗', 'My heart ❤️', 'Soulmate 💫', 'Dream girl ✨',
+]
+
+// Hide until envelope opens
+rewardEl.style.display = 'none'
+
+function showHud() {
+  rewardEl.style.display = ''
+  rewardEl.classList.add('reward-enter')
+  updateRewardBar()
+}
+
+function getNextReward() {
+  return loveRewards.find(r => loveScore < r.at) || loveRewards[loveRewards.length - 1]
+}
+
+function getPrevRewardAt() {
+  const idx = loveRewards.findIndex(r => loveScore < r.at)
+  return idx <= 0 ? 0 : loveRewards[idx - 1].at
+}
+
+function updateRewardBar() {
+  const next = getNextReward()
+  const prevAt = getPrevRewardAt()
+  const progress = loveScore >= next.at ? 100 : ((loveScore - prevAt) / (next.at - prevAt)) * 100
+  rewardBarFill.style.width = Math.min(progress, 100) + '%'
+  rewardBarText.textContent = `${loveScore}/${next.at}`
+  rewardNextEmoji.textContent = next.emoji
+}
+
+function checkRewardUnlock() {
+  for (let i = 0; i < loveRewards.length; i++) {
+    if (loveScore >= loveRewards[i].at && i > lastRewardIndex) {
+      lastRewardIndex = i
+      showRewardPopup(loveRewards[i])
+    }
+  }
+}
+
+function showRewardPopup(reward) {
+  rewardPopupEmoji.textContent = reward.emoji
+  rewardPopupMsg.textContent = reward.msg
+  rewardPopup.classList.remove('show')
+  void rewardPopup.offsetWidth
+  rewardPopup.classList.add('show')
+  playCelebrationSound()
+
+  // Confetti burst
+  const celebEmojis = ['🎉', '🎊', '💖', '✨', '🌟', reward.emoji]
+  for (let i = 0; i < 20; i++) {
+    setTimeout(() => {
+      const cel = document.createElement('div')
+      cel.className = 'confetti-piece'
+      cel.textContent = celebEmojis[Math.floor(Math.random() * celebEmojis.length)]
+      cel.style.left = Math.random() * window.innerWidth + 'px'
+      cel.style.top = '-20px'
+      cel.style.fontSize = (Math.random() * 18 + 14) + 'px'
+      cel.style.setProperty('--fall-x', (Math.random() - 0.5) * 200 + 'px')
+      cel.style.setProperty('--fall-rot', (Math.random() - 0.5) * 720 + 'deg')
+      cel.style.animationDuration = (Math.random() * 2 + 2) + 's'
+      document.body.appendChild(cel)
+      setTimeout(() => cel.remove(), 4500)
+    }, i * 60)
+  }
+
+  setTimeout(() => rewardPopup.classList.remove('show'), 4000)
+}
+
+function addLoveScore(x, y) {
+  loveScore++
+  rewardCount.textContent = loveScore
+
+  // Pulse the meter
+  rewardEl.classList.remove('reward-pulse')
+  void rewardEl.offsetWidth
+  rewardEl.classList.add('reward-pulse')
+
+  // Floating romantic message
+  const msg = romanticMessages[Math.floor(Math.random() * romanticMessages.length)]
+  const floater = document.createElement('div')
+  floater.className = 'floating-score'
+  floater.textContent = msg
+  floater.style.left = x + 'px'
+  floater.style.top = (y - 25) + 'px'
+  document.body.appendChild(floater)
+  setTimeout(() => floater.remove(), 2000)
+
+  updateRewardBar()
+  checkRewardUnlock()
+}
+
+
 // ===== CLICK HEART BURST + GIFT SURPRISE =====
 const tapGiftEmojis = ['🍫', '🎁', '🧸', '🌹', '💎', '🍰', '🧁', '🍬', '🎀', '💐', '🍭', '🥂', '💌', '🎂', '🪄', '👑', '🧴', '💍', '🎶', '🦋']
 
@@ -1360,7 +1505,7 @@ setInterval(() => {
 
 // ===== LIVE LOVE COUNTER =====
 // 🔥 Change this date to your actual anniversary!
-const loveStartDate = new Date("2023-02-14T00:00:00");
+const loveStartDate = new Date("2025-08-04T00:00:00");
 
 function updateCounter() {
   const now = new Date();
@@ -1570,6 +1715,7 @@ function spawnBubble() {
   function popBubble(x, y) {
     bubble.classList.add("popped");
     playPopSound();
+    addLoveScore(x, y);
 
     // Bigger burst — 10 hearts flying in a circle
     const burstEmojis = ["💖", "💗", "💕", "❤️", "✨", "🌸", "💘", "🩷"];

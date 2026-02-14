@@ -1871,3 +1871,375 @@ body {
     ) scale(0.3) rotate(200deg);
   }
 }
+
+/* ===== ROMANTIC REWARD SYSTEM ===== */
+.love-rewards {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 100000;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  background: radial-gradient(circle at 30% 30%,
+    rgba(40, 10, 30, 0.88),
+    rgba(20, 5, 15, 0.94));
+  border: 1.5px solid rgba(255, 100, 150, 0.3);
+  border-radius: 16px;
+  backdrop-filter: blur(12px);
+  box-shadow:
+    0 0 20px rgba(255, 50, 80, 0.15),
+    inset 0 0 12px rgba(255, 100, 150, 0.05);
+  user-select: none;
+  min-width: 130px;
+}
+
+.love-rewards.reward-enter {
+  animation: reward-slide-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes reward-slide-in {
+  0% { opacity: 0; transform: translateX(80px) scale(0.7); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+.love-rewards.reward-pulse {
+  animation: reward-bounce 0.35s ease;
+}
+
+@keyframes reward-bounce {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.08); box-shadow: 0 0 25px rgba(255, 50, 80, 0.35); }
+  70% { transform: scale(0.97); }
+  100% { transform: scale(1); }
+}
+
+/* Score Row */
+.reward-score-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.reward-heart {
+  font-size: 1.1rem;
+  animation: heart-beat-toggle 1.2s ease-in-out infinite;
+  filter: drop-shadow(0 0 5px rgba(255, 50, 80, 0.5));
+  line-height: 1;
+}
+
+.reward-count {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #ff6b8a, #ff2d55);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  min-width: 18px;
+}
+
+.reward-label {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.55rem;
+  color: rgba(255, 180, 200, 0.5);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Progress Bar Row */
+.reward-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.reward-next-emoji {
+  font-size: 1rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 4px rgba(255, 215, 0, 0.4));
+}
+
+.reward-bar {
+  flex: 1;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 100, 150, 0.12);
+}
+
+.reward-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #ff2d55, #ff6b8a, #ffd700);
+  background-size: 200% 100%;
+  border-radius: 6px;
+  transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: bar-shimmer 2.5s linear infinite;
+  box-shadow: 0 0 6px rgba(255, 45, 85, 0.4);
+}
+
+@keyframes bar-shimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+.reward-bar-text {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.5rem;
+  font-weight: 700;
+  color: rgba(255, 200, 220, 0.6);
+  white-space: nowrap;
+}
+
+/* ===== REWARD UNLOCK POPUP ===== */
+.reward-popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  z-index: 200000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 30px 40px;
+  background: radial-gradient(circle at 40% 30%,
+    rgba(50, 15, 35, 0.95),
+    rgba(20, 5, 15, 0.98));
+  border: 2px solid rgba(255, 215, 0, 0.4);
+  border-radius: 24px;
+  backdrop-filter: blur(16px);
+  box-shadow:
+    0 0 40px rgba(255, 215, 0, 0.25),
+    0 0 80px rgba(255, 50, 80, 0.15),
+    inset 0 0 30px rgba(255, 200, 150, 0.05);
+  pointer-events: none;
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+
+.reward-popup.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  animation: popup-entrance 4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes popup-entrance {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(-10deg); }
+  12% { opacity: 1; transform: translate(-50%, -50%) scale(1.1) rotate(2deg); }
+  20% { transform: translate(-50%, -50%) scale(1) rotate(0); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8) translateY(-30px); }
+}
+
+.reward-popup-emoji {
+  font-size: 3.5rem;
+  animation: gift-bounce 0.6s ease infinite alternate;
+  filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.5));
+}
+
+@keyframes gift-bounce {
+  0% { transform: translateY(0) scale(1); }
+  100% { transform: translateY(-8px) scale(1.1); }
+}
+
+.reward-popup-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #ffd700;
+  text-shadow: 0 0 12px rgba(255, 215, 0, 0.5);
+  letter-spacing: 1px;
+}
+
+.reward-popup-msg {
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.2rem;
+  color: #ff8fa3;
+  text-shadow: 0 0 15px rgba(255, 50, 80, 0.4);
+  text-align: center;
+  max-width: 250px;
+}
+
+/* ===== FLOATING ROMANTIC MESSAGES ===== */
+.floating-score {
+  position: fixed;
+  pointer-events: none;
+  z-index: 100002;
+  transform: translate(-50%, -50%);
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  text-shadow:
+    0 0 10px rgba(255, 50, 80, 0.7),
+    0 0 25px rgba(255, 50, 80, 0.4);
+  animation: msg-float 1.8s ease-out forwards;
+}
+
+@keyframes msg-float {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+  15% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+  30% { transform: translate(-50%, -65%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -200%) scale(0.85); }
+}
+
+@media (max-width: 480px) {
+  .love-rewards {
+    top: 10px;
+    right: 10px;
+    padding: 8px 12px;
+    min-width: 115px;
+    border-radius: 14px;
+  }
+
+  .reward-heart { font-size: 0.95rem; }
+  .reward-count { font-size: 1rem; }
+  .reward-label { font-size: 0.45rem; }
+  .reward-next-emoji { font-size: 0.85rem; }
+  .reward-bar { height: 6px; }
+  .reward-bar-text { font-size: 0.45rem; }
+  .floating-score { font-size: 1rem; }
+
+  .reward-popup {
+    padding: 20px 28px;
+  }
+
+  .reward-popup-emoji { font-size: 2.5rem; }
+  .reward-popup-title { font-size: 0.9rem; }
+  .reward-popup-msg { font-size: 1rem; max-width: 200px; }
+}
+
+.love-meter {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: radial-gradient(circle at 30% 30%,
+    rgba(40, 10, 30, 0.85),
+    rgba(20, 5, 15, 0.92));
+  border: 1.5px solid rgba(255, 100, 150, 0.3);
+  border-radius: 50px;
+  backdrop-filter: blur(12px);
+  box-shadow:
+    0 0 20px rgba(255, 50, 80, 0.15),
+    inset 0 0 12px rgba(255, 100, 150, 0.06);
+  user-select: none;
+  transition: transform 0.3s ease;
+}
+
+.love-meter.meter-enter {
+  animation: meter-slide-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes meter-slide-in {
+  0% { opacity: 0; transform: translateX(80px) scale(0.7); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+.love-meter.meter-pulse {
+  animation: meter-bounce 0.4s ease;
+}
+
+@keyframes meter-bounce {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.15); box-shadow: 0 0 30px rgba(255, 50, 80, 0.4); }
+  60% { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+
+.love-meter-emoji {
+  font-size: 1.3rem;
+  animation: heart-beat-toggle 1.2s ease-in-out infinite;
+  filter: drop-shadow(0 0 6px rgba(255, 50, 80, 0.5));
+  line-height: 1;
+}
+
+.love-meter-count {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #ff6b8a, #ff2d55);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  min-width: 20px;
+  text-align: center;
+}
+
+.love-meter-label {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.6rem;
+  color: rgba(255, 180, 200, 0.55);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ===== FLOATING ROMANTIC MESSAGES ===== */
+.floating-score {
+  position: fixed;
+  pointer-events: none;
+  z-index: 100002;
+  transform: translate(-50%, -50%);
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  text-shadow:
+    0 0 10px rgba(255, 50, 80, 0.7),
+    0 0 25px rgba(255, 50, 80, 0.4);
+  animation: msg-float 1.8s ease-out forwards;
+}
+
+@keyframes msg-float {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.15);
+  }
+  30% {
+    transform: translate(-50%, -65%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -200%) scale(0.85);
+  }
+}
+
+@media (max-width: 480px) {
+  .love-meter {
+    top: 12px;
+    right: 12px;
+    padding: 6px 12px;
+    gap: 5px;
+  }
+
+  .love-meter-emoji {
+    font-size: 1.1rem;
+  }
+
+  .love-meter-count {
+    font-size: 1rem;
+  }
+
+  .love-meter-label {
+    font-size: 0.5rem;
+  }
+
+  .floating-score {
+    font-size: 1rem;
+  }
+}
+
