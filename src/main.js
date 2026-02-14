@@ -1320,47 +1320,29 @@ const tapGiftEmojis = ['🍫', '🎁', '🧸', '🌹', '💎', '🍰', '🧁', '
 document.addEventListener("click", (e) => {
   playRomanticTapSound();
   const heartEmojis = ["❤️", "💖", "💕", "💗", "💝", "💘"];
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 3; i++) {
     const heart = document.createElement("div");
     heart.className = "click-heart";
     heart.textContent =
       heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
-    heart.style.left = e.clientX + (Math.random() - 0.5) * 60 + "px";
+    heart.style.left = e.clientX + (Math.random() - 0.5) * 50 + "px";
     heart.style.top = e.clientY + "px";
     heart.style.animationDuration = Math.random() * 1 + 1.5 + "s";
     document.body.appendChild(heart);
     setTimeout(() => heart.remove(), 2500);
   }
 
-  // 🎁 Random gift appears on every tap!
-  const gift = tapGiftEmojis[Math.floor(Math.random() * tapGiftEmojis.length)]
-  const giftEl = document.createElement('div')
-  giftEl.className = 'gift-surprise'
-  giftEl.textContent = gift
-  giftEl.style.left = e.clientX + 'px'
-  giftEl.style.top = e.clientY + 'px'
-  giftEl.style.fontSize = '2.5rem'
-  document.body.appendChild(giftEl)
-  setTimeout(() => giftEl.remove(), 2500)
-
-  // Mini gifts burst out
-  const miniGiftEmojis = ['🍫', '🍬', '🍭', '🎀', '✨', '💝', '🌸', '🧁']
-  const count = 4 + Math.floor(Math.random() * 3)
-  for (let g = 0; g < count; g++) {
-    setTimeout(() => {
-      const mini = document.createElement('div')
-      mini.className = 'gift-mini-burst'
-      mini.textContent = miniGiftEmojis[Math.floor(Math.random() * miniGiftEmojis.length)]
-      const angle = (Math.PI * 2 * g / count) + (Math.random() - 0.5) * 0.6
-      const dist = 25 + Math.random() * 45
-      mini.style.left = e.clientX + 'px'
-      mini.style.top = e.clientY + 'px'
-      mini.style.fontSize = (0.8 + Math.random() * 0.5) + 'rem'
-      mini.style.setProperty('--gift-x', Math.cos(angle) * dist + 'px')
-      mini.style.setProperty('--gift-y', Math.sin(angle) * dist - 15 + 'px')
-      document.body.appendChild(mini)
-      setTimeout(() => mini.remove(), 1200)
-    }, 150 + g * 40)
+  // 🎁 Occasional gift surprise (30% chance)
+  if (Math.random() < 0.3) {
+    const gift = tapGiftEmojis[Math.floor(Math.random() * tapGiftEmojis.length)]
+    const giftEl = document.createElement('div')
+    giftEl.className = 'gift-surprise'
+    giftEl.textContent = gift
+    giftEl.style.left = e.clientX + 'px'
+    giftEl.style.top = e.clientY + 'px'
+    giftEl.style.fontSize = '2.5rem'
+    document.body.appendChild(giftEl)
+    setTimeout(() => giftEl.remove(), 2500)
   }
 });
 
@@ -1396,7 +1378,7 @@ function spawnAutoParticle() {
   setTimeout(() => particle.remove(), duration * 1000 + 100);
 }
 
-const spawnInterval = isMobile ? 700 : 400;
+const spawnInterval = isMobile ? 1200 : 400;
 setInterval(spawnAutoParticle, spawnInterval);
 
 for (let i = 0; i < 6; i++) {
@@ -1410,7 +1392,7 @@ document.addEventListener(
   "touchmove",
   (e) => {
     touchThrottle++;
-    if (touchThrottle % 3 !== 0) return;
+    if (touchThrottle % 5 !== 0) return;
 
     const touch = e.touches[0];
     const touchSparkles = ["✨", "💖", "💕", "🌸", "💗", "⭐"];
@@ -1433,47 +1415,29 @@ document.addEventListener(
     playRomanticTapSound();
     const touch = e.touches[0];
     const heartEmojis = ["❤️", "💖", "💕", "💗", "💝", "🌸"];
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 3; i++) {
       const heart = document.createElement("div");
       heart.className = "click-heart";
       heart.textContent =
         heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
-      heart.style.left = touch.clientX + (Math.random() - 0.5) * 50 + "px";
+      heart.style.left = touch.clientX + (Math.random() - 0.5) * 40 + "px";
       heart.style.top = touch.clientY + "px";
       heart.style.animationDuration = Math.random() * 1 + 1.5 + "s";
       document.body.appendChild(heart);
       setTimeout(() => heart.remove(), 2500);
     }
 
-    // 🎁 Gift surprise on mobile tap too!
-    const gift = tapGiftEmojis[Math.floor(Math.random() * tapGiftEmojis.length)]
-    const giftEl = document.createElement('div')
-    giftEl.className = 'gift-surprise'
-    giftEl.textContent = gift
-    giftEl.style.left = touch.clientX + 'px'
-    giftEl.style.top = touch.clientY + 'px'
-    giftEl.style.fontSize = '2.5rem'
-    document.body.appendChild(giftEl)
-    setTimeout(() => giftEl.remove(), 2500)
-
-    // Mini gifts burst
-    const miniGiftEmojis = ['🍫', '🍬', '🍭', '🎀', '✨', '💝', '🌸', '🧁']
-    const count = 4 + Math.floor(Math.random() * 3)
-    for (let g = 0; g < count; g++) {
-      setTimeout(() => {
-        const mini = document.createElement('div')
-        mini.className = 'gift-mini-burst'
-        mini.textContent = miniGiftEmojis[Math.floor(Math.random() * miniGiftEmojis.length)]
-        const angle = (Math.PI * 2 * g / count) + (Math.random() - 0.5) * 0.6
-        const dist = 25 + Math.random() * 45
-        mini.style.left = touch.clientX + 'px'
-        mini.style.top = touch.clientY + 'px'
-        mini.style.fontSize = (0.8 + Math.random() * 0.5) + 'rem'
-        mini.style.setProperty('--gift-x', Math.cos(angle) * dist + 'px')
-        mini.style.setProperty('--gift-y', Math.sin(angle) * dist - 15 + 'px')
-        document.body.appendChild(mini)
-        setTimeout(() => mini.remove(), 1200)
-      }, 150 + g * 40)
+    // 🎁 Occasional gift (30% chance)
+    if (Math.random() < 0.3) {
+      const gift = tapGiftEmojis[Math.floor(Math.random() * tapGiftEmojis.length)]
+      const giftEl = document.createElement('div')
+      giftEl.className = 'gift-surprise'
+      giftEl.textContent = gift
+      giftEl.style.left = touch.clientX + 'px'
+      giftEl.style.top = touch.clientY + 'px'
+      giftEl.style.fontSize = '2.5rem'
+      document.body.appendChild(giftEl)
+      setTimeout(() => giftEl.remove(), 2500)
     }
   },
   { passive: true },
