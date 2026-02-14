@@ -1169,7 +1169,9 @@ document.addEventListener("mousemove", (e) => {
   setTimeout(() => sparkle.remove(), 1000);
 });
 
-// ===== CLICK HEART BURST =====
+// ===== CLICK HEART BURST + GIFT SURPRISE =====
+const tapGiftEmojis = ['🍫', '🎁', '🧸', '🌹', '💎', '🍰', '🧁', '🍬', '🎀', '💐', '🍭', '🥂', '💌', '🎂', '🪄', '👑', '🧴', '💍', '🎶', '🦋']
+
 document.addEventListener("click", (e) => {
   playRomanticTapSound();
   const heartEmojis = ["❤️", "💖", "💕", "💗", "💝", "💘"];
@@ -1183,6 +1185,37 @@ document.addEventListener("click", (e) => {
     heart.style.animationDuration = Math.random() * 1 + 1.5 + "s";
     document.body.appendChild(heart);
     setTimeout(() => heart.remove(), 2500);
+  }
+
+  // 🎁 Random gift appears on every tap!
+  const gift = tapGiftEmojis[Math.floor(Math.random() * tapGiftEmojis.length)]
+  const giftEl = document.createElement('div')
+  giftEl.className = 'gift-surprise'
+  giftEl.textContent = gift
+  giftEl.style.left = e.clientX + 'px'
+  giftEl.style.top = e.clientY + 'px'
+  giftEl.style.fontSize = '2.5rem'
+  document.body.appendChild(giftEl)
+  setTimeout(() => giftEl.remove(), 2500)
+
+  // Mini gifts burst out
+  const miniGiftEmojis = ['🍫', '🍬', '🍭', '🎀', '✨', '💝', '🌸', '🧁']
+  const count = 4 + Math.floor(Math.random() * 3)
+  for (let g = 0; g < count; g++) {
+    setTimeout(() => {
+      const mini = document.createElement('div')
+      mini.className = 'gift-mini-burst'
+      mini.textContent = miniGiftEmojis[Math.floor(Math.random() * miniGiftEmojis.length)]
+      const angle = (Math.PI * 2 * g / count) + (Math.random() - 0.5) * 0.6
+      const dist = 25 + Math.random() * 45
+      mini.style.left = e.clientX + 'px'
+      mini.style.top = e.clientY + 'px'
+      mini.style.fontSize = (0.8 + Math.random() * 0.5) + 'rem'
+      mini.style.setProperty('--gift-x', Math.cos(angle) * dist + 'px')
+      mini.style.setProperty('--gift-y', Math.sin(angle) * dist - 15 + 'px')
+      document.body.appendChild(mini)
+      setTimeout(() => mini.remove(), 1200)
+    }, 150 + g * 40)
   }
 });
 
@@ -1265,6 +1298,37 @@ document.addEventListener(
       heart.style.animationDuration = Math.random() * 1 + 1.5 + "s";
       document.body.appendChild(heart);
       setTimeout(() => heart.remove(), 2500);
+    }
+
+    // 🎁 Gift surprise on mobile tap too!
+    const gift = tapGiftEmojis[Math.floor(Math.random() * tapGiftEmojis.length)]
+    const giftEl = document.createElement('div')
+    giftEl.className = 'gift-surprise'
+    giftEl.textContent = gift
+    giftEl.style.left = touch.clientX + 'px'
+    giftEl.style.top = touch.clientY + 'px'
+    giftEl.style.fontSize = '2.5rem'
+    document.body.appendChild(giftEl)
+    setTimeout(() => giftEl.remove(), 2500)
+
+    // Mini gifts burst
+    const miniGiftEmojis = ['🍫', '🍬', '🍭', '🎀', '✨', '💝', '🌸', '🧁']
+    const count = 4 + Math.floor(Math.random() * 3)
+    for (let g = 0; g < count; g++) {
+      setTimeout(() => {
+        const mini = document.createElement('div')
+        mini.className = 'gift-mini-burst'
+        mini.textContent = miniGiftEmojis[Math.floor(Math.random() * miniGiftEmojis.length)]
+        const angle = (Math.PI * 2 * g / count) + (Math.random() - 0.5) * 0.6
+        const dist = 25 + Math.random() * 45
+        mini.style.left = touch.clientX + 'px'
+        mini.style.top = touch.clientY + 'px'
+        mini.style.fontSize = (0.8 + Math.random() * 0.5) + 'rem'
+        mini.style.setProperty('--gift-x', Math.cos(angle) * dist + 'px')
+        mini.style.setProperty('--gift-y', Math.sin(angle) * dist - 15 + 'px')
+        document.body.appendChild(mini)
+        setTimeout(() => mini.remove(), 1200)
+      }, 150 + g * 40)
     }
   },
   { passive: true },
@@ -1558,6 +1622,41 @@ function spawnBubble() {
     });
 
     setTimeout(() => msgEl.remove(), 4500);
+
+    // 🎁 Surprise gift reveal after pop!
+    const giftEmojis = ['🍫', '🎁', '🧸', '🌹', '💎', '🍰', '🧁', '🍬', '🎀', '💐', '🍭', '🥂', '💌', '🎂', '🪄']
+    const mainGift = giftEmojis[Math.floor(Math.random() * giftEmojis.length)]
+
+    // Big gift that floats up
+    const giftEl = document.createElement('div')
+    giftEl.className = 'gift-surprise'
+    giftEl.textContent = mainGift
+    giftEl.style.left = x + 'px'
+    giftEl.style.top = y + 'px'
+    giftEl.style.fontSize = (size > 50 ? '3rem' : '2.2rem')
+    document.body.appendChild(giftEl)
+    setTimeout(() => giftEl.remove(), 2500)
+
+    // Small gift items burst out around the main gift
+    const miniGifts = ['🍫', '🍬', '🍭', '🎀', '✨', '💝', '🌸']
+    const giftCount = size > 50 ? 8 : 5
+    for (let g = 0; g < giftCount; g++) {
+      setTimeout(() => {
+        const mini = document.createElement('div')
+        mini.className = 'gift-mini-burst'
+        mini.textContent = miniGifts[Math.floor(Math.random() * miniGifts.length)]
+        const gAngle = (Math.PI * 2 * g / giftCount) + (Math.random() - 0.5) * 0.8
+        const gDist = 30 + Math.random() * 50
+        mini.style.left = x + 'px'
+        mini.style.top = y + 'px'
+        mini.style.fontSize = (0.8 + Math.random() * 0.6) + 'rem'
+        mini.style.setProperty('--gift-x', Math.cos(gAngle) * gDist + 'px')
+        mini.style.setProperty('--gift-y', Math.sin(gAngle) * gDist - 20 + 'px')
+        document.body.appendChild(mini)
+        setTimeout(() => mini.remove(), 1200)
+      }, 200 + g * 50)
+    }
+
     setTimeout(() => bubble.remove(), 350);
   }
 
