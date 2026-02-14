@@ -1,5 +1,32 @@
 import "./style.css";
 
+// ===== BACKGROUND ROMANTIC MUSIC =====
+const bgMusic = new Audio('/sonican-music-for-valentine-cinematic-love-462815.mp3')
+bgMusic.loop = true
+bgMusic.volume = 0
+
+function startBackgroundMusic() {
+  bgMusic.play().then(() => {
+    musicPlaying = true
+    // Show the toggle button
+    const toggle = document.getElementById('music-toggle')
+    if (toggle) {
+      toggle.style.display = 'flex'
+      toggle.classList.add('playing')
+    }
+    // Gentle fade-in over 2 seconds
+    let vol = 0
+    const fadeIn = setInterval(() => {
+      vol += 0.02
+      if (vol >= 0.5) {
+        vol = 0.5
+        clearInterval(fadeIn)
+      }
+      bgMusic.volume = vol
+    }, 40)
+  }).catch(() => {})
+}
+
 // ===== SOUND EFFECTS (Web Audio API) =====
 let audioCtx = null;
 
@@ -537,7 +564,68 @@ document.querySelector("#app").innerHTML = `
 
   <!-- FLOATING BUBBLES -->
   <div class="bubbles-container" id="bubbles-container"></div>
+
+  <!-- MUSIC TOGGLE -->
+  <button class="music-toggle" id="music-toggle" title="Toggle Music">
+    <span class="music-icon">❤️</span>
+    <span class="music-waves">
+      <span class="wave"></span>
+      <span class="wave"></span>
+      <span class="wave"></span>
+    </span>
+  </button>
 `;
+
+// ===== MUSIC TOGGLE BUTTON =====
+const musicToggle = document.getElementById('music-toggle')
+let musicPlaying = false
+
+musicToggle.style.display = 'none' // hidden until music starts
+
+function updateMusicToggle() {
+  if (musicPlaying) {
+    musicToggle.classList.add('playing')
+    musicToggle.classList.remove('paused')
+    musicToggle.title = 'Pause Music'
+  } else {
+    musicToggle.classList.remove('playing')
+    musicToggle.classList.add('paused')
+    musicToggle.title = 'Play Music'
+  }
+}
+
+musicToggle.addEventListener('click', (e) => {
+  e.stopPropagation()
+  if (musicPlaying) {
+    // Fade out
+    let vol = bgMusic.volume
+    const fadeOut = setInterval(() => {
+      vol -= 0.03
+      if (vol <= 0) {
+        vol = 0
+        bgMusic.pause()
+        clearInterval(fadeOut)
+      }
+      bgMusic.volume = vol
+    }, 30)
+    musicPlaying = false
+  } else {
+    bgMusic.play()
+    // Fade in
+    let vol = 0
+    bgMusic.volume = 0
+    const fadeIn = setInterval(() => {
+      vol += 0.02
+      if (vol >= 0.5) {
+        vol = 0.5
+        clearInterval(fadeIn)
+      }
+      bgMusic.volume = vol
+    }, 40)
+    musicPlaying = true
+  }
+  updateMusicToggle()
+})
 
 // ===== ENVELOPE INTRO =====
 const envelope = document.getElementById("envelope");
@@ -547,6 +635,7 @@ function revealSite() {
   if (siteRevealed) return;
   siteRevealed = true;
   playOpenSound();
+  startBackgroundMusic();
 
   // Step 1: Bloom burst ON the envelope screen
   const envelopeBloomEmojis = [
