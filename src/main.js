@@ -115,6 +115,74 @@ document.querySelector('#app').innerHTML = `
     </div>
   </section>
 
+  <!-- LOVE QUOTES CAROUSEL -->
+  <section class="quotes-section">
+    <h2 class="section-title" data-animate>Words From My Heart</h2>
+    <div class="quotes-carousel" data-animate>
+      <div class="quote-card active" id="quote-0">
+        <div class="quote-mark">"</div>
+        <div class="quote-text">I loved you yesterday, I love you still. I always have, I always will.</div>
+      </div>
+      <div class="quote-card" id="quote-1">
+        <div class="quote-mark">"</div>
+        <div class="quote-text">In all the world, there is no heart for me like yours. In all the world, there is no love for you like mine.</div>
+      </div>
+      <div class="quote-card" id="quote-2">
+        <div class="quote-mark">"</div>
+        <div class="quote-text">You are my today and all of my tomorrows. Every love story is beautiful, but ours is my favorite.</div>
+      </div>
+      <div class="quote-card" id="quote-3">
+        <div class="quote-mark">"</div>
+        <div class="quote-text">If I had a flower for every time you made me smile, I'd have a garden to walk in forever.</div>
+      </div>
+      <div class="quote-dots" id="quote-dots"></div>
+    </div>
+  </section>
+
+  <!-- LOVE COUNTER -->
+  <section class="counter-section">
+    <h2 class="section-title" data-animate>Every Second With You Counts</h2>
+    <div class="neon-heart" data-animate>
+      <div class="neon-heart-shape">❤️</div>
+    </div>
+    <div class="counter-grid" data-animate>
+      <div class="counter-box">
+        <div class="counter-number" id="counter-days">0</div>
+        <div class="counter-label">Days</div>
+      </div>
+      <div class="counter-box">
+        <div class="counter-number" id="counter-hours">0</div>
+        <div class="counter-label">Hours</div>
+      </div>
+      <div class="counter-box">
+        <div class="counter-number" id="counter-mins">0</div>
+        <div class="counter-label">Minutes</div>
+      </div>
+      <div class="counter-box">
+        <div class="counter-number" id="counter-secs">0</div>
+        <div class="counter-label">Seconds</div>
+      </div>
+    </div>
+    <div class="counter-since" data-animate>of loving you ❤️</div>
+  </section>
+
+  <!-- WILL YOU BE MY VALENTINE? -->
+  <section class="valentine-ask" id="valentine-ask">
+    <h2 class="section-title" data-animate>One More Thing...</h2>
+    <div class="ask-card" data-animate>
+      <div class="ask-emoji">🌹</div>
+      <div class="ask-question">Will you be my Valentine?</div>
+      <div class="ask-buttons">
+        <button class="ask-btn ask-yes" id="btn-yes">Yes! 💖</button>
+        <button class="ask-btn ask-no" id="btn-no">No 😢</button>
+      </div>
+      <div class="ask-result" id="ask-result">
+        <div class="result-emoji">🥰💖🎉</div>
+        <div class="result-text">I knew it! I love you so much!</div>
+      </div>
+    </div>
+  </section>
+
   <!-- PROMISE / FINALE -->
   <section class="promise-section" id="finale">
     <canvas id="fireworks-canvas"></canvas>
@@ -122,6 +190,9 @@ document.querySelector('#app').innerHTML = `
     <div class="promise-text" data-animate>I Love You, Forever & Always</div>
     <div class="promise-sub" data-animate>Today, tomorrow, and for all the days of my life</div>
   </section>
+
+  <!-- FLOATING BUBBLES -->
+  <div class="bubbles-container" id="bubbles-container"></div>
 `
 
 // ===== ENVELOPE INTRO =====
@@ -131,11 +202,96 @@ let siteRevealed = false
 function revealSite() {
   if (siteRevealed) return
   siteRevealed = true
-  envelope.classList.add('opened')
+
+  // Step 1: Bloom burst ON the envelope screen
+  const envelopeBloomEmojis = [
+    '🌸', '🌺', '🌹', '🌷', '💐', '🪷', '🌻', '🌼', '🪻',
+    '💖', '💗', '💕', '❤️', '💝', '🩷', '✨', '🦋'
+  ]
+
+  const cx = window.innerWidth / 2
+  const cy = window.innerHeight / 2
+
+  // Glow flash on envelope
+  const glow = document.createElement('div')
+  glow.className = 'bloom-glow'
+  glow.style.zIndex = '999999'
+  document.body.appendChild(glow)
+  setTimeout(() => glow.remove(), 2000)
+
+  // Bloom particles on envelope screen
+  const envelopeOverlay = document.createElement('div')
+  envelopeOverlay.className = 'bloom-overlay'
+  envelopeOverlay.style.zIndex = '999998'
+  document.body.appendChild(envelopeOverlay)
+
+  // Wave 1 — big bloom from center
+  for (let i = 0; i < 40; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div')
+      el.className = 'bloom-particle'
+      el.textContent = envelopeBloomEmojis[Math.floor(Math.random() * envelopeBloomEmojis.length)]
+
+      const angle = (Math.PI * 2 * i / 40) + (Math.random() - 0.5) * 0.5
+      const distance = 120 + Math.random() * 280
+      const tx = Math.cos(angle) * distance
+      const ty = Math.sin(angle) * distance
+      const size = 22 + Math.random() * 26
+      const duration = 1.8 + Math.random() * 1.2
+
+      el.style.left = cx + 'px'
+      el.style.top = cy + 'px'
+      el.style.fontSize = size + 'px'
+      el.style.setProperty('--tx', tx + 'px')
+      el.style.setProperty('--ty', ty + 'px')
+      el.style.setProperty('--rot', (Math.random() - 0.5) * 600 + 'deg')
+      el.style.setProperty('--duration', duration + 's')
+
+      envelopeOverlay.appendChild(el)
+      requestAnimationFrame(() => el.classList.add('burst'))
+      setTimeout(() => el.remove(), duration * 1000 + 100)
+    }, i * 20)
+  }
+
+  // Wave 2 — scattered petals
+  setTimeout(() => {
+    for (let i = 0; i < 25; i++) {
+      setTimeout(() => {
+        const el = document.createElement('div')
+        el.className = 'bloom-particle'
+        el.textContent = envelopeBloomEmojis[Math.floor(Math.random() * envelopeBloomEmojis.length)]
+
+        const angle = Math.random() * Math.PI * 2
+        const distance = 180 + Math.random() * 350
+        const size = 16 + Math.random() * 20
+        const duration = 2 + Math.random() * 1.5
+
+        el.style.left = cx + 'px'
+        el.style.top = cy + 'px'
+        el.style.fontSize = size + 'px'
+        el.style.setProperty('--tx', Math.cos(angle) * distance + 'px')
+        el.style.setProperty('--ty', Math.sin(angle) * distance + 'px')
+        el.style.setProperty('--rot', (Math.random() - 0.5) * 500 + 'deg')
+        el.style.setProperty('--duration', duration + 's')
+
+        envelopeOverlay.appendChild(el)
+        requestAnimationFrame(() => el.classList.add('burst'))
+        setTimeout(() => el.remove(), duration * 1000 + 100)
+      }, i * 35)
+    }
+  }, 300)
+
+  // Step 2: After bloom plays, fade out envelope and reveal site
+  setTimeout(() => {
+    envelope.classList.add('opened')
+  }, 800)
+
   setTimeout(() => {
     envelope.style.display = 'none'
+    envelopeOverlay.remove()
+    // Another bloom on the revealed site
     launchBloomBurst()
-  }, 1200)
+  }, 2000)
 }
 
 envelope.addEventListener('click', revealSite)
@@ -574,5 +730,293 @@ document.addEventListener('touchstart', (e) => {
     heart.style.animationDuration = (Math.random() * 1 + 1.5) + 's'
     document.body.appendChild(heart)
     setTimeout(() => heart.remove(), 2500)
+  }
+}, { passive: true })
+
+// ===== LOVE QUOTES CAROUSEL =====
+const quotes = document.querySelectorAll('.quote-card')
+const dotsContainer = document.getElementById('quote-dots')
+let currentQuote = 0
+
+quotes.forEach((_, i) => {
+  const dot = document.createElement('div')
+  dot.className = 'quote-dot' + (i === 0 ? ' active' : '')
+  dot.addEventListener('click', () => goToQuote(i))
+  dotsContainer.appendChild(dot)
+})
+
+function goToQuote(idx) {
+  quotes[currentQuote].classList.remove('active')
+  dotsContainer.children[currentQuote].classList.remove('active')
+  currentQuote = idx
+  quotes[currentQuote].classList.add('active')
+  dotsContainer.children[currentQuote].classList.add('active')
+}
+
+setInterval(() => {
+  goToQuote((currentQuote + 1) % quotes.length)
+}, 4000)
+
+// ===== LIVE LOVE COUNTER =====
+// 🔥 Change this date to your actual anniversary!
+const loveStartDate = new Date('2023-02-14T00:00:00')
+
+function updateCounter() {
+  const now = new Date()
+  const diff = now - loveStartDate
+
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24))
+  const hours = Math.floor((diff / (1000 * 60 * 60)) % 24)
+  const mins = Math.floor((diff / (1000 * 60)) % 60)
+  const secs = Math.floor((diff / 1000) % 60)
+
+  const daysEl = document.getElementById('counter-days')
+  const hoursEl = document.getElementById('counter-hours')
+  const minsEl = document.getElementById('counter-mins')
+  const secsEl = document.getElementById('counter-secs')
+
+  if (daysEl) daysEl.textContent = days.toLocaleString()
+  if (hoursEl) hoursEl.textContent = String(hours).padStart(2, '0')
+  if (minsEl) minsEl.textContent = String(mins).padStart(2, '0')
+  if (secsEl) secsEl.textContent = String(secs).padStart(2, '0')
+}
+
+updateCounter()
+setInterval(updateCounter, 1000)
+
+// ===== WILL YOU BE MY VALENTINE? =====
+const btnYes = document.getElementById('btn-yes')
+const btnNo = document.getElementById('btn-no')
+const askResult = document.getElementById('ask-result')
+let noClickCount = 0
+
+function moveNoButton() {
+  const askCard = btnNo.closest('.ask-buttons')
+  const maxX = 150
+  const maxY = 60
+  const randomX = (Math.random() - 0.5) * maxX * 2
+  const randomY = Math.random() * maxY
+
+  btnNo.style.transform = `translate(${randomX}px, ${randomY}px)`
+  btnNo.style.transition = 'transform 0.3s ease'
+
+  noClickCount++
+  if (noClickCount >= 3) btnNo.textContent = 'Please? 🥺'
+  if (noClickCount >= 5) btnNo.textContent = "You can't! 😤"
+  if (noClickCount >= 8) {
+    btnNo.textContent = "I won't let you 💪"
+    btnNo.style.fontSize = '0.7rem'
+  }
+}
+
+btnNo.addEventListener('mouseenter', moveNoButton)
+btnNo.addEventListener('touchstart', (e) => {
+  e.preventDefault()
+  moveNoButton()
+}, { passive: false })
+
+btnYes.addEventListener('click', () => {
+  askResult.classList.add('show')
+  btnYes.style.display = 'none'
+  btnNo.style.display = 'none'
+  launchConfetti()
+})
+
+function launchConfetti() {
+  const confettiEmojis = ['🎉', '🎊', '💖', '❤️', '💕', '💗', '✨', '🌸', '🌹', '💐', '🩷', '💘', '🥳', '🦋']
+
+  for (let i = 0; i < 80; i++) {
+    setTimeout(() => {
+      const confetti = document.createElement('div')
+      confetti.className = 'confetti-piece'
+      confetti.textContent = confettiEmojis[Math.floor(Math.random() * confettiEmojis.length)]
+      confetti.style.left = Math.random() * window.innerWidth + 'px'
+      confetti.style.top = '-20px'
+      confetti.style.fontSize = (Math.random() * 20 + 12) + 'px'
+      confetti.style.setProperty('--fall-x', (Math.random() - 0.5) * 200 + 'px')
+      confetti.style.setProperty('--fall-rot', (Math.random() - 0.5) * 720 + 'deg')
+      confetti.style.animationDuration = (Math.random() * 2 + 2) + 's'
+
+      document.body.appendChild(confetti)
+      setTimeout(() => confetti.remove(), 4500)
+    }, i * 30)
+  }
+}
+
+// ===== FLOATING LOVE BUBBLES WITH SECRET MESSAGES =====
+const bubblesContainer = document.getElementById('bubbles-container')
+const bubbleEmojis = ['💖', '💕', '💗', '❤️', '🩷', '💘', '🌹', '🌸', '🦋', '✨', '💝', '🪷']
+
+const loveMessages = [
+  'You are my everything 💖',
+  'I love your smile 😊',
+  'You make me complete ✨',
+  'My heart is yours 💗',
+  'Forever & always 💕',
+  'You are so beautiful 🌹',
+  'My favorite person 🥰',
+  'I adore you 💘',
+  'You light up my world 🌟',
+  'My soulmate 💞',
+  'I am so lucky 🍀',
+  'You are magic 🪄',
+  'My sunshine ☀️',
+  'Queen of my heart 👑',
+  'Dream come true 💫',
+  'I choose you, always 💍',
+  'You are perfect 🌸',
+  'My happy place 🏡',
+  "Can't stop loving you 🔥",
+  'You + Me = Forever 🤍',
+  'My angel 😇',
+  'Crazy about you 🤪💖',
+  'Best thing in my life ❤️',
+  'You take my breath away 🌬️',
+  'I love us 💑',
+  'My heart skips a beat 💓',
+  'You had me at hello 🫠',
+  'Love of my life 💒',
+  'My world revolves around you 🌍',
+  'Every day is Valentine\'s with you 🌹',
+]
+
+// Shuffle messages so they feel random
+const shuffledMessages = [...loveMessages].sort(() => Math.random() - 0.5)
+let messageIndex = 0
+let totalBubblesSpawned = 0
+
+function spawnBubble() {
+  const bubble = document.createElement('div')
+  bubble.className = 'love-bubble'
+
+  const emoji = bubbleEmojis[Math.floor(Math.random() * bubbleEmojis.length)]
+  bubble.textContent = emoji
+
+  // Pick a message
+  const message = shuffledMessages[messageIndex % shuffledMessages.length]
+  messageIndex++
+
+  // Varied sizes — some big juicy ones, some small cute ones
+  const sizeRoll = Math.random()
+  let size
+  if (sizeRoll > 0.85) {
+    size = 65 + Math.random() * 20 // Big bubbles (15%)
+  } else if (sizeRoll > 0.5) {
+    size = 45 + Math.random() * 20 // Medium (35%)
+  } else {
+    size = 32 + Math.random() * 15 // Small (50%)
+  }
+
+  bubble.style.width = size + 'px'
+  bubble.style.height = size + 'px'
+  bubble.style.fontSize = (size * 0.4) + 'px'
+  bubble.style.left = Math.random() * 88 + 6 + '%'
+
+  const riseDur = Math.random() * 5 + 8
+  bubble.style.setProperty('--rise-dur', riseDur + 's')
+  bubble.style.animationDelay = '0s, ' + (Math.random() * 2) + 's, ' + (Math.random() * 2) + 's'
+
+  // Add sparkle ring to bigger bubbles
+  if (size > 50) {
+    const sparkle = document.createElement('div')
+    sparkle.className = 'bubble-sparkle'
+    bubble.appendChild(sparkle)
+  }
+
+  totalBubblesSpawned++
+
+  function popBubble(x, y) {
+    bubble.classList.add('popped')
+
+    // Bigger burst — 10 hearts flying in a circle
+    const burstEmojis = ['💖', '💗', '💕', '❤️', '✨', '🌸', '💘', '🩷']
+    const burstCount = size > 50 ? 12 : 8
+    for (let i = 0; i < burstCount; i++) {
+      const mini = document.createElement('div')
+      mini.className = 'bubble-pop-heart'
+      mini.textContent = burstEmojis[Math.floor(Math.random() * burstEmojis.length)]
+      const angle = (Math.PI * 2 * i / burstCount)
+      const dist = 20 + Math.random() * 25
+      mini.style.left = (x + Math.cos(angle) * dist) + 'px'
+      mini.style.top = (y + Math.sin(angle) * dist) + 'px'
+      mini.style.fontSize = (size > 50 ? 1.2 : 0.9) + 'rem'
+      mini.style.setProperty('--fly-x', Math.cos(angle) * (40 + Math.random() * 30) + 'px')
+      mini.style.setProperty('--fly-y', Math.sin(angle) * (40 + Math.random() * 30) + 'px')
+      document.body.appendChild(mini)
+      setTimeout(() => mini.remove(), 1000)
+    }
+
+    // Show the love message with glow!
+    const msgEl = document.createElement('div')
+    msgEl.className = 'bubble-message'
+    msgEl.textContent = message
+    msgEl.style.left = x + 'px'
+    msgEl.style.top = y + 'px'
+
+    // Bigger bubbles = bigger text
+    if (size > 55) {
+      msgEl.style.fontSize = 'clamp(1.3rem, 4vw, 1.8rem)'
+    }
+
+    document.body.appendChild(msgEl)
+
+    // Keep text on screen
+    requestAnimationFrame(() => {
+      const msgRect = msgEl.getBoundingClientRect()
+      if (msgRect.right > window.innerWidth - 10) {
+        msgEl.style.left = (window.innerWidth - msgRect.width / 2 - 15) + 'px'
+      }
+      if (msgRect.left < 10) {
+        msgEl.style.left = (msgRect.width / 2 + 15) + 'px'
+      }
+    })
+
+    setTimeout(() => msgEl.remove(), 4500)
+    setTimeout(() => bubble.remove(), 350)
+  }
+
+  // Use pointerdown for unified click+touch handling — more reliable
+  bubble.addEventListener('pointerdown', (e) => {
+    e.stopPropagation()
+    e.preventDefault()
+    popBubble(e.clientX, e.clientY)
+  })
+
+  bubblesContainer.appendChild(bubble)
+  setTimeout(() => { if (bubble.parentNode) bubble.remove() }, (riseDur + 1) * 1000)
+}
+
+// Spawn more frequently so there's always something to tap
+setInterval(spawnBubble, isMobile ? 1800 : 1200)
+// Initial burst of bubbles
+for (let i = 0; i < 6; i++) setTimeout(spawnBubble, i * 400)
+
+// ===== NEARBY BUBBLE POP FALLBACK =====
+// If she taps close to a bubble but slightly misses, pop the nearest one
+document.addEventListener('pointerdown', (e) => {
+  const allBubbles = bubblesContainer.querySelectorAll('.love-bubble:not(.popped)')
+  if (allBubbles.length === 0) return
+
+  let nearest = null
+  let nearestDist = Infinity
+
+  allBubbles.forEach(b => {
+    const rect = b.getBoundingClientRect()
+    const cx = rect.left + rect.width / 2
+    const cy = rect.top + rect.height / 2
+    const dist = Math.hypot(e.clientX - cx, e.clientY - cy)
+    if (dist < nearestDist) {
+      nearestDist = dist
+      nearest = b
+    }
+  })
+
+  // If tap was within 50px of a bubble, pop it
+  if (nearest && nearestDist < 50) {
+    nearest.dispatchEvent(new PointerEvent('pointerdown', {
+      clientX: e.clientX,
+      clientY: e.clientY,
+      bubbles: false
+    }))
   }
 }, { passive: true })
