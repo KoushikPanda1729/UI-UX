@@ -101,6 +101,105 @@ document.querySelector('#app').innerHTML = `
   </section>
 `
 
+// ===== INTRO BLOOM BURST ON LOAD =====
+function launchBloomBurst() {
+  const bloomEmojis = [
+    '🌸', '🌺', '🌹', '🌷', '💐', '🪷', '🌻',
+    '💖', '💗', '💕', '❤️', '💝', '💘', '🩷',
+    '✨', '⭐', '🦋', '🪻', '🌼'
+  ]
+
+  // Center glow flash
+  const glow = document.createElement('div')
+  glow.className = 'bloom-glow'
+  document.body.appendChild(glow)
+  setTimeout(() => glow.remove(), 2000)
+
+  // Overlay container
+  const overlay = document.createElement('div')
+  overlay.className = 'bloom-overlay'
+  document.body.appendChild(overlay)
+
+  const cx = window.innerWidth / 2
+  const cy = window.innerHeight / 2
+  const totalParticles = 45
+
+  for (let i = 0; i < totalParticles; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div')
+      el.className = 'bloom-particle'
+
+      const emoji = bloomEmojis[Math.floor(Math.random() * bloomEmojis.length)]
+      el.textContent = emoji
+
+      // Random direction from center
+      const angle = (Math.PI * 2 * i / totalParticles) + (Math.random() - 0.5) * 0.6
+      const distance = 150 + Math.random() * 250
+      const tx = Math.cos(angle) * distance
+      const ty = Math.sin(angle) * distance
+      const rot = (Math.random() - 0.5) * 720
+      const size = 18 + Math.random() * 22
+      const duration = 2 + Math.random() * 1.5
+
+      el.style.left = cx + 'px'
+      el.style.top = cy + 'px'
+      el.style.fontSize = size + 'px'
+      el.style.setProperty('--tx', tx + 'px')
+      el.style.setProperty('--ty', ty + 'px')
+      el.style.setProperty('--rot', rot + 'deg')
+      el.style.setProperty('--duration', duration + 's')
+
+      overlay.appendChild(el)
+
+      // Trigger animation
+      requestAnimationFrame(() => {
+        el.classList.add('burst')
+      })
+
+      setTimeout(() => el.remove(), duration * 1000 + 100)
+    }, i * 30) // stagger each particle
+  }
+
+  // Second wave — slightly delayed, more spread
+  setTimeout(() => {
+    for (let i = 0; i < 25; i++) {
+      setTimeout(() => {
+        const el = document.createElement('div')
+        el.className = 'bloom-particle'
+
+        const emoji = bloomEmojis[Math.floor(Math.random() * bloomEmojis.length)]
+        el.textContent = emoji
+
+        const angle = Math.random() * Math.PI * 2
+        const distance = 200 + Math.random() * 300
+        const tx = Math.cos(angle) * distance
+        const ty = Math.sin(angle) * distance
+        const rot = (Math.random() - 0.5) * 500
+        const size = 14 + Math.random() * 18
+        const duration = 2.5 + Math.random() * 1.5
+
+        el.style.left = cx + 'px'
+        el.style.top = cy + 'px'
+        el.style.fontSize = size + 'px'
+        el.style.setProperty('--tx', tx + 'px')
+        el.style.setProperty('--ty', ty + 'px')
+        el.style.setProperty('--rot', rot + 'deg')
+        el.style.setProperty('--duration', duration + 's')
+
+        overlay.appendChild(el)
+        requestAnimationFrame(() => el.classList.add('burst'))
+        setTimeout(() => el.remove(), duration * 1000 + 100)
+      }, i * 50)
+    }
+  }, 400)
+
+  // Cleanup overlay
+  setTimeout(() => overlay.remove(), 6000)
+}
+
+// Fire the bloom burst!
+launchBloomBurst()
+
 // ===== FLOATING HEARTS CANVAS =====
 const canvas = document.getElementById('hearts-canvas')
 const ctx = canvas.getContext('2d')
